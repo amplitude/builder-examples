@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Instrument a local page</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        margin: 48px;
+      }
+      button {
+        font-size: 16px;
+        padding: 8px 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Instrument a local page</h1>
+      <p>Loading this page sends an autocaptured page view. The button sends one custom event.</p>
+      <button id="track" type="button" disabled>Track event</button>
+      <p id="status"></p>
+      <p id="user"></p>
+    </main>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>

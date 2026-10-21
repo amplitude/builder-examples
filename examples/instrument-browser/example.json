@@ -1,0 +1,9 @@
+{
+  "id": "instrument-browser",
+  "title": "Instrument a local page",
+  "buildersSection": "instrument",
+  "safety": "observe",
+  "summary": "A local page sends an autocaptured page view and one custom event. Verify polls the Dashboard API until both are ingested.",
+  "verify": "npm ci && node verify.mjs",
+  "timeoutSeconds": 420
+}

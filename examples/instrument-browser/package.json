@@ -1,0 +1,19 @@
+{
+  "name": "instrument-browser",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 4173",
+    "verify": "node verify.mjs"
+  },
+  "dependencies": {
+    "@amplitude/analytics-browser": "^2.48.1"
+  },
+  "devDependencies": {
+    "playwright": "^1.64.1",
+    "vite": "^8.3.5"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "id": "instrument-node",
+  "title": "Send one event from Node",
+  "buildersSection": "instrument",
+  "safety": "observe",
+  "summary": "The Node SDK sends one custom event. Verify polls the Dashboard API until that event is ingested.",
+  "verify": "npm ci && node verify.mjs",
+  "timeoutSeconds": 240
+}
