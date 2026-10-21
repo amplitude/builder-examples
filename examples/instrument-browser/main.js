@@ -19,12 +19,17 @@ if (!apiKey) {
   })
   if (initResult?.promise) await initResult.promise
 
-  document.querySelector('#track').addEventListener('click', async () => {
+  const button = document.querySelector('#track')
+  button.disabled = false
+  button.addEventListener('click', async () => {
     const tracked = amplitude.track('Builder Example Checked', {
       example_id: 'instrument-browser',
       run_id: runId,
     })
     const result = tracked?.promise ? await tracked.promise : tracked
-    status.textContent = result?.code && result.code !== 200 ? 'Failed' : 'Tracked'
+    status.textContent =
+      result?.code === 200
+        ? 'Tracked'
+        : `Failed (${result?.code ?? 'no response'}): ${result?.message ?? ''}`.trim()
   })
 }

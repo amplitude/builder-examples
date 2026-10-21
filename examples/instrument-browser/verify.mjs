@@ -63,9 +63,26 @@ try {
   const browser = await chromium.launch({ headless: true })
   try {
     const page = await browser.newPage()
+    const pageLog = []
+    page.on('console', (message) => pageLog.push(`${message.type()}: ${message.text()}`))
+    page.on('pageerror', (error) => pageLog.push(`pageerror: ${error.message}`))
     await page.goto('http://127.0.0.1:4173')
     await page.getByRole('button', { name: 'Track event' }).click()
-    await page.getByText('Tracked', { exact: true }).waitFor({ timeout: 20000 })
+    try {
+      await page.waitForFunction(
+        () => document.querySelector('#status')?.textContent?.trim(),
+        undefined,
+        { timeout: 20000 },
+      )
+    } catch {
+      throw new Error(
+        `Page never reported a status after clicking Track event. Browser log:\n${pageLog.join('\n') || '(empty)'}`,
+      )
+    }
+    const status = (await page.locator('#status').textContent())?.trim()
+    if (status !== 'Tracked') {
+      throw new Error(`Page reported "${status}" after clicking Track event.`)
+    }
   } finally {
     await browser.close()
   }

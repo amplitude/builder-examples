@@ -18,17 +18,16 @@ export async function trackNodeEvent() {
   })
   if (initResult?.promise) await initResult.promise
 
-  client.setUserId(userId)
-  const tracked = client.track('Builder Example Checked', {
-    example_id: EXAMPLE_ID,
-    run_id: runId,
-  })
-  if (tracked?.promise) await tracked.promise
-
-  const flushed = client.flush()
-  const result = flushed?.promise ? await flushed.promise : flushed
-  if (result?.code && result.code !== 200) {
-    throw new Error(`Amplitude flush returned ${result.code}.`)
+  const tracked = client.track(
+    'Builder Example Checked',
+    { example_id: EXAMPLE_ID, run_id: runId },
+    { user_id: userId },
+  )
+  const result = tracked?.promise ? await tracked.promise : tracked
+  if (result?.code !== 200) {
+    throw new Error(
+      `Amplitude rejected the event (${result?.code ?? 'no response'}): ${result?.message ?? ''}`.trim(),
+    )
   }
 
   return { runId, userId }
