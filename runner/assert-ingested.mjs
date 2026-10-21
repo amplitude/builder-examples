@@ -6,8 +6,8 @@ const HOSTS = {
 }
 
 function authHeader() {
-  const apiKey = requireEnv('AMPLITUDE_API_KEY')
-  const secretKey = requireEnv('AMPLITUDE_SECRET_KEY')
+  const apiKey = requireEnv('BUILDER_EXAMPLES_AMPLITUDE_API_KEY')
+  const secretKey = requireEnv('BUILDER_EXAMPLES_AMPLITUDE_SECRET_KEY')
   return `Basic ${Buffer.from(`${apiKey}:${secretKey}`).toString('base64')}`
 }
 
@@ -17,7 +17,7 @@ async function getJson(pathnameAndQuery) {
   })
   if (response.status === 401 || response.status === 403) {
     throw new Error(
-      `Amplitude rejected AMPLITUDE_API_KEY or AMPLITUDE_SECRET_KEY (${response.status}).`,
+      `Amplitude rejected BUILDER_EXAMPLES_AMPLITUDE_API_KEY or BUILDER_EXAMPLES_AMPLITUDE_SECRET_KEY (${response.status}).`,
     )
   }
   if (!response.ok) {

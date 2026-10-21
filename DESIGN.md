@@ -58,9 +58,11 @@ Humans copy `.env.example` to `.env` and fill in the keys. `.env` is gitignored.
 
 The nightly bot clones a clean tree, so it never sees that file. Put the same names in the Cursor automation's secrets:
 
-- `AMPLITUDE_API_KEY` — public project key, used to send events
-- `AMPLITUDE_SECRET_KEY` — used only by `verify` to read the event back
-- `AMPLITUDE_REGION` — optional, `us` (default) or `eu`
+- `BUILDER_EXAMPLES_AMPLITUDE_API_KEY` — public project key, used to send events
+- `BUILDER_EXAMPLES_AMPLITUDE_SECRET_KEY` — used only by `verify` to read the event back
+- `BUILDER_EXAMPLES_AMPLITUDE_REGION` — optional, `us` (default) or `eu`
+
+These names are specific to this repo so they do not collide with a shared `AMPLITUDE_API_KEY` in a team secret store.
 
 `verify` keeps values already in the environment and uses `.env` only to fill gaps. A local file cannot override the bot's secrets. The secret key is never written into the browser bundle.
 

@@ -9,7 +9,7 @@ Run every example under `examples/` whose `example.json` has `"safety": "observe
 For each example:
 
 1. Start from a clean checkout of that directory. Do not copy a `.env` into it.
-2. Run the `verify` command from `example.json`, from that directory, with `timeoutSeconds`. The process environment must already contain `AMPLITUDE_API_KEY` and `AMPLITUDE_SECRET_KEY`. Set `AMPLITUDE_REGION` to `eu` for an EU project. The example stays on localhost. Do not deploy it.
+2. Run the `verify` command from `example.json`, from that directory, with `timeoutSeconds`. The process environment must already contain `BUILDER_EXAMPLES_AMPLITUDE_API_KEY` and `BUILDER_EXAMPLES_AMPLITUDE_SECRET_KEY`. Set `BUILDER_EXAMPLES_AMPLITUDE_REGION` to `eu` for an EU project. The example stays on localhost. Do not deploy it.
 3. Stop any process the example started.
 
 A pass means `verify` asserted the product signal (the event arrived, the replay id is present, the chart row is there). A process that only compiles is a failure.

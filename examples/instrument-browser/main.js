@@ -11,7 +11,7 @@ const user = document.querySelector('#user')
 user.textContent = `User id: ${userId}`
 
 if (!apiKey) {
-  status.textContent = 'Missing AMPLITUDE_API_KEY.'
+  status.textContent = 'Missing BUILDER_EXAMPLES_AMPLITUDE_API_KEY.'
 } else {
   const initResult = amplitude.init(apiKey, userId, {
     serverZone: region === 'eu' ? 'EU' : 'US',
