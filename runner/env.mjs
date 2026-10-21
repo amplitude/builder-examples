@@ -41,9 +41,9 @@ export function requireEnv(name) {
 }
 
 export function region() {
-  const value = (process.env.AMPLITUDE_REGION || 'us').toLowerCase()
+  const value = (process.env.BUILDER_EXAMPLES_AMPLITUDE_REGION || 'us').toLowerCase()
   if (value !== 'us' && value !== 'eu') {
-    throw new Error('AMPLITUDE_REGION must be "us" or "eu".')
+    throw new Error('BUILDER_EXAMPLES_AMPLITUDE_REGION must be "us" or "eu".')
   }
   return value
 }

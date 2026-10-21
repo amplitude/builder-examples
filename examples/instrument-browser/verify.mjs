@@ -7,8 +7,8 @@ import { loadEnv, newRun, requireEnv } from '../../runner/env.mjs'
 
 const exampleDir = path.dirname(fileURLToPath(import.meta.url))
 loadEnv(exampleDir)
-requireEnv('AMPLITUDE_API_KEY')
-requireEnv('AMPLITUDE_SECRET_KEY')
+requireEnv('BUILDER_EXAMPLES_AMPLITUDE_API_KEY')
+requireEnv('BUILDER_EXAMPLES_AMPLITUDE_SECRET_KEY')
 
 const { runId, userId } = newRun('instrument-browser')
 

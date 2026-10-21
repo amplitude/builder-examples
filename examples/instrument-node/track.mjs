@@ -7,7 +7,7 @@ const EXAMPLE_ID = 'instrument-node'
 
 export async function trackNodeEvent() {
   loadEnv(path.dirname(fileURLToPath(import.meta.url)))
-  const apiKey = requireEnv('AMPLITUDE_API_KEY')
+  const apiKey = requireEnv('BUILDER_EXAMPLES_AMPLITUDE_API_KEY')
   const { runId, userId } = newRun(EXAMPLE_ID)
   const client = amplitude.createInstance()
 
