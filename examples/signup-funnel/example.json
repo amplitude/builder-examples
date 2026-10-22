@@ -1,0 +1,9 @@
+{
+  "id": "signup-funnel",
+  "title": "Send a two-step signup",
+  "buildersSection": "understand",
+  "safety": "observe",
+  "summary": "A local page sends Signup Started and then Signup Completed. Verify polls until both events are ingested in that order.",
+  "verify": "npm ci && node verify.mjs",
+  "timeoutSeconds": 420
+}

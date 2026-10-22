@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Record a local session</title>
+    <style>
+      body { font-family: sans-serif; margin: 48px; }
+      button { font-size: 16px; padding: 8px 12px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Record a local session</h1>
+      <p>Session Replay records this page. The button sends one event carrying the replay id.</p>
+      <button id="track" type="button" disabled>Track event</button>
+      <p id="status"></p>
+      <p id="user"></p>
+    </main>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>
