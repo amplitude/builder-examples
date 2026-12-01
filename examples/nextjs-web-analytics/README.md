@@ -4,6 +4,20 @@ Source: https://amplitude.com/build/nextjs-web-analytics
 
 Every App Router navigation becomes a page view, every visit carries its UTM and referrer data, and sessions feed bounce rate and session length. This folder is a small Next.js 16 app that proves the files below run. The job is adding them to your own app, not copying this one.
 
+## If you're an AI agent
+
+Follow these steps in order. They use the Amplitude CLI, `npx --yes @amplitude/developer-cli@0.8.0` (written `amp` below), so the user doesn't have to find the key by hand. Don't install it globally.
+
+1. Do the integration steps in [Add this to your app](#add-this-to-your-app).
+2. If `.env.local` already has a non-empty `NEXT_PUBLIC_AMPLITUDE_API_KEY`, keep it and go to step 6.
+3. Ask the user whether they have an Amplitude account, and which region their data should live in, US or EU (default US).
+   * **Existing account:** run `amp auth login start --region us --json`. Show the user the verification URL and code from its output, tell them to approve in their browser, and wait. Then run `amp auth login poll --json` until it reports success.
+   * **No account:** ask for their email and full name. Show them the [Terms of Service](https://amplitude.com/terms) and [Privacy Policy](https://amplitude.com/privacy) and ask whether they agree. Pass `--accept-tos` only after they say yes; never accept on their behalf. Then run `amp auth signup --non-interactive --email <email> --full-name "<name>" --region us --accept-tos --json`. If it returns `requires_auth`, show the user the verification URL, wait for them to approve in their browser, and finish with `amp auth login poll --json`.
+   * Use `--region eu` instead for EU, and set `serverZone: 'EU'` in `lib/amplitude.ts`.
+4. Run `amp projects list`. If there is more than one project, ask the user which one to use. Then run `amp projects api-keys get --project <id> --raw` and write `NEXT_PUBLIC_AMPLITUDE_API_KEY=<key>` into `.env.local` in the project root: create the file, or append the line if the file exists without it. Never overwrite an existing value. Never print the key in your reply or logs.
+5. If the CLI can't run, the user declines, or a command fails, create `.env.local` with an empty `NEXT_PUBLIC_AMPLITUDE_API_KEY=` line (unless it already has one) and end your reply with the manual steps from [Get your API key](#get-your-api-key) for the user, numbered: the "Without the CLI" paragraph, then steps 3 to 5.
+6. Tell the user to restart the dev server, then how to check it worked, from [Verify it worked](#verify-it-worked).
+
 ## Add this to your app
 
 Needs Next.js 13 or later with the App Router, TypeScript and the default `@/` import alias. Current Next.js needs Node.js 20.9 or later. If your app uses `src/`, put `lib/` and `components/` inside it.
@@ -22,8 +36,25 @@ npm install --save-exact @amplitude/unified@1.2.9
 
 ### Get your API key
 
-1. No Amplitude account yet? [Sign up for free](https://app.amplitude.com/signup). A new account comes with a project.
-2. In Amplitude, select **Settings** at the bottom left, then **Projects**, then your project. On the **General** tab, select **Manage** next to **API Key** and copy it. If you can't, ask an Admin or Manager on your Amplitude account for it.
+The quickest way is the Amplitude CLI. Run it with `npx`; nothing to install. Use `--region eu` if your data lives in the EU, and set `serverZone: 'EU'` in `lib/amplitude.ts` to match.
+
+1. Sign in, or create an account. Each opens your browser to approve:
+
+   ```sh
+   npx --yes @amplitude/developer-cli@0.8.0 auth login --region us
+   # No account yet? This agrees to the Terms of Service (amplitude.com/terms) and acknowledges the Privacy Policy (amplitude.com/privacy):
+   npx --yes @amplitude/developer-cli@0.8.0 auth signup --email you@example.com --full-name "Your Name" --region us --accept-tos
+   ```
+
+2. Find your project id, then print its API key:
+
+   ```sh
+   npx --yes @amplitude/developer-cli@0.8.0 projects list
+   npx --yes @amplitude/developer-cli@0.8.0 projects api-keys get --project <project-id> --raw
+   ```
+
+   With only one project in your organization, you can leave out `--project`.
+
 3. Create `.env.local` in your project root, next to `package.json`, with this line:
 
    ```sh
@@ -32,6 +63,8 @@ npm install --save-exact @amplitude/unified@1.2.9
 
 4. Keep `.env.local` out of git. Apps made with `create-next-app` already ignore `.env*` in `.gitignore`; check yours does.
 5. Restart the dev server. Next.js reads `.env.local` only at startup.
+
+Without the CLI: [sign up for free](https://app.amplitude.com/signup) if you have no account. In Amplitude, select **Settings** at the bottom left, then **Projects**, then your project. On the **General** tab, select **Manage** next to **API Key** and copy it. If you can't, ask an Admin or Manager on your Amplitude account for it. Then do steps 3 to 5.
 
 Next.js only exposes `NEXT_PUBLIC_` variables to browser code. A project API key is public and only allows ingestion, so shipping it to the browser is expected, but keep it out of source anyway.
 
