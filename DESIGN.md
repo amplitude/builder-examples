@@ -2,7 +2,7 @@
 
 Public examples for [amplitude.com/builders](https://amplitude.com/builders). A human can clone one folder and follow it. A nightly Cursor bot can run the non-destructive examples and fail when they stop working.
 
-This file is the layout contract. It is not the example set. Which apps we ship is still [MCP-995](https://linear.app/amplitude/issue/MCP-995).
+This file is the layout contract. It is not the example set. Which apps we ship is decided separately.
 
 ## What other companies do
 
