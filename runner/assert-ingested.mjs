@@ -26,17 +26,45 @@ async function getJson(pathnameAndQuery) {
   return response.json()
 }
 
+function eventProperties(event) {
+  return event.event_properties ?? {}
+}
+
 function eventMatches(event, expected) {
   if (event.event_type !== expected.eventType) return false
-  if (!expected.exampleId && !expected.runId) return true
-  const properties = event.event_properties ?? {}
+  const properties = eventProperties(event)
   if (expected.exampleId && properties.example_id !== expected.exampleId) return false
   if (expected.runId && properties.run_id !== expected.runId) return false
+  if (expected.property && (properties[expected.property] == null || properties[expected.property] === '')) {
+    return false
+  }
+  return true
+}
+
+function eventTime(event) {
+  const raw = String(event.event_time ?? '')
+  const normalized = raw.replace(' ', 'T').replace(/(\.\d{3})\d+/, '$1')
+  if (!normalized) return 0
+  const parsed = Date.parse(normalized.endsWith('Z') ? normalized : `${normalized}Z`)
+  return Number.isNaN(parsed) ? 0 : parsed
+}
+
+function eventsAreInOrder(found, expected) {
+  let previous = 0
+  const used = new Set()
+  for (const want of expected) {
+    const index = found.findIndex((event, eventIndex) => !used.has(eventIndex) && eventMatches(event, want))
+    if (index === -1) return false
+    used.add(index)
+    const time = eventTime(found[index])
+    if (time <= 0 || time < previous) return false
+    previous = time
+  }
   return true
 }
 
 // Polls User Search, then User Activity, until every expected event is present.
-export async function assertIngested({ userId, events, timeoutMs = 150000 }) {
+export async function assertIngested({ userId, events, timeoutMs = 150000, inOrder = false }) {
   const deadline = Date.now() + timeoutMs
   let saw = []
 
@@ -52,12 +80,19 @@ export async function assertIngested({ userId, events, timeoutMs = 150000 }) {
       const missing = events.filter(
         (expected) => !found.some((event) => eventMatches(event, expected)),
       )
-      if (missing.length === 0) return
+      if (missing.length === 0) {
+        if (inOrder && !eventsAreInOrder(found, events)) {
+          throw new Error(`Events arrived out of order for user ${userId}: ${events.map((event) => event.eventType).join(' then ')}.`)
+        }
+        return
+      }
     }
     await new Promise((resolve) => setTimeout(resolve, 5000))
   }
 
-  const wanted = events.map((event) => event.eventType).join(', ')
+  const wanted = events
+    .map((event) => (event.property ? `${event.eventType} with ${event.property}` : event.eventType))
+    .join(', ')
   const seen = saw.length > 0 ? saw.join(', ') : 'no events yet'
   throw new Error(
     `Timed out waiting for [${wanted}] on user ${userId}. Saw: ${seen}.`,

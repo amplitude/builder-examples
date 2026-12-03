@@ -1,0 +1,9 @@
+{
+  "id": "session-replay",
+  "title": "Record a local session",
+  "buildersSection": "understand",
+  "safety": "observe",
+  "summary": "A local page records at sample rate 1 and sends one event. Verify polls until that event is ingested with a Session Replay ID.",
+  "verify": "npm ci && node verify.mjs",
+  "timeoutSeconds": 420
+}
