@@ -8,6 +8,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "test": "node check-local.mjs",
     "check:local": "node check-local.mjs",
     "verify": "node verify.mjs"
   },

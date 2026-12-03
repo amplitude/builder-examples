@@ -1,4 +1,4 @@
-// Copy to proxy.ts in your app. On Next.js 13 to 15 the file is middleware.ts and the function is middleware.
+// Illustration, not a file to copy: keep the query string on your own redirects. On Next.js 13 to 15 the file is middleware.ts and the function is middleware.
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 

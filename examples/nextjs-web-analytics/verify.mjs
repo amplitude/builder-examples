@@ -7,6 +7,12 @@ import { loadEnv, newRun, region, requireEnv } from '../../runner/env.mjs'
 
 const exampleDir = path.dirname(fileURLToPath(import.meta.url))
 loadEnv(exampleDir)
+if (!process.env.BUILDER_EXAMPLES_AMPLITUDE_API_KEY || !process.env.BUILDER_EXAMPLES_AMPLITUDE_SECRET_KEY) {
+  console.error(
+    'npm run verify is the maintainers\' ingestion check. It needs BUILDER_EXAMPLES_AMPLITUDE_API_KEY and BUILDER_EXAMPLES_AMPLITUDE_SECRET_KEY (see .env.example). To check this example with no Amplitude account, run: npm run check:local',
+  )
+  process.exit(1)
+}
 const apiKey = requireEnv('BUILDER_EXAMPLES_AMPLITUDE_API_KEY')
 const secretKey = requireEnv('BUILDER_EXAMPLES_AMPLITUDE_SECRET_KEY')
 if (region() !== 'us') {

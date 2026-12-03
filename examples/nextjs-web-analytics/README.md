@@ -152,7 +152,7 @@ The SDK can only record campaign data that's in the URL when the page loads. `ne
 This folder's `proxy.ts` shows the rule on a `/go` to `/landing` redirect. It is an illustration, not a file to copy: change your own redirects the same way.
 
 ```typescript
-// Copy to proxy.ts in your app. On Next.js 13 to 15 the file is middleware.ts and the function is middleware.
+// Illustration, not a file to copy: keep the query string on your own redirects. On Next.js 13 to 15 the file is middleware.ts and the function is middleware.
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
@@ -201,7 +201,7 @@ The app runs without a key. With no `NEXT_PUBLIC_AMPLITUDE_API_KEY`, init logs a
 2. **Another route.** Click a link to a different route. Another `POST` goes out with an `[Amplitude] Page Viewed` for the new path.
 3. **User Profiles.** In Amplitude, go to Users > User Profiles and search your device id. Within ten seconds to a minute the stream shows `[Amplitude] Start Session` and one `[Amplitude] Page Viewed` per route you opened.
 4. **Campaign links.** Open a URL with `?utm_source=test` that passes through one of your redirects. The final URL still has the UTMs, and its page view carries `utm_source` in its event properties. In this folder, click the campaign link on `/`: you land on `/landing` with all three `utm_` parameters, and its page view carries `utm_source: newsletter`. If they're gone, check `proxy.ts`.
-5. **`npm run check:local`** (this folder). Needs no account. Builds the app with a placeholder key, answers every `*.amplitude.com` request locally, and asserts the page views for `/` and `/landing`, a session start, the UTMs on the landing page view, and one device id and session id across all events.
+5. **`npm run check:local`** (this folder), also `npm test`. Needs no account. Builds the app with a placeholder key, answers every `*.amplitude.com` request locally, and asserts the page views for `/` and `/landing`, a session start, the UTMs on the landing page view, and one device id and session id across all events.
 6. **`npm run verify`** (this folder). Needs a project's API and secret keys, and the full repo, because it imports `runner/env.mjs`. It does not work from a copied folder. It runs the app against Amplitude, waits for Amplitude to accept the upload carrying each page view, reads the device id off the events the browser sent, and polls the Dashboard REST API until page views for `/` and `/landing`, with `utm_source: newsletter` on the landing one, and a session start for that device are ingested.
 
 To watch payloads in the console, add `logLevel: amplitude.Types.LogLevel.Debug` inside the `analytics` block of `initAll`.
