@@ -14,7 +14,7 @@ Follow these steps in order. They use the Amplitude CLI, `npx --yes @amplitude/d
    * **Existing account:** run `amp auth login start --region us --json`. Show the user the verification URL and code from its output, tell them to approve in their browser, and wait. Then run `amp auth login poll --json` until it reports success.
    * **No account:** ask for their email and full name. Show them the [Terms of Service](https://amplitude.com/terms) and [Privacy Policy](https://amplitude.com/privacy) and ask whether they agree. Pass `--accept-tos` only after they say yes; never accept on their behalf. Then run `amp auth signup --non-interactive --email <email> --full-name "<name>" --region us --accept-tos --json`. If it returns `requires_auth`, show the user the verification URL, wait for them to approve in their browser, and finish with `amp auth login poll --json`.
    * Use `--region eu` instead for EU, and set `serverZone: 'EU'` in `lib/amplitude.ts`.
-4. Run `amp projects list`. If there is more than one project, ask the user which one to use. Then run `amp projects api-keys get --project <id> --raw` and write `NEXT_PUBLIC_AMPLITUDE_API_KEY=<key>` into `.env.local` in the project root: create the file, or append the line if the file exists without it. Never overwrite an existing value. Never print the key in your reply or logs.
+4. Run `amp projects list`. If there is more than one project, ask the user which one to use, and suggest a development or test project over production if they have one, so test events stay out of production data. Then run `amp projects api-keys get --project <id> --raw` and write `NEXT_PUBLIC_AMPLITUDE_API_KEY=<key>` into `.env.local` in the project root: create the file, or append the line if the file exists without it. Never overwrite an existing value. Never print the key in your reply or logs.
 5. If the CLI can't run, the user declines, or a command fails, create `.env.local` with an empty `NEXT_PUBLIC_AMPLITUDE_API_KEY=` line (unless it already has one) and end your reply with the manual steps from [Get your API key](#get-your-api-key) for the user, numbered: the "Without the CLI" paragraph, then steps 3 to 5.
 6. Tell the user to restart the dev server, then how to check it worked, from [Verify it worked](#verify-it-worked).
 
@@ -46,7 +46,7 @@ The quickest way is the Amplitude CLI. Run it with `npx`; nothing to install. Us
    npx --yes @amplitude/developer-cli@0.8.0 auth signup --email you@example.com --full-name "Your Name" --region us --accept-tos
    ```
 
-2. Find your project id, then print its API key:
+2. Find your project id, then print its API key. While you try this out, use a development or test project if you have one, so test events stay out of your production data:
 
    ```sh
    npx --yes @amplitude/developer-cli@0.8.0 projects list
@@ -216,6 +216,8 @@ To watch payloads in the console, add `logLevel: amplitude.Types.LogLevel.Debug`
 * **Page views.** `trackHistoryChanges: 'all'`, the default, logs a page view per query change, so a list that writes `?sort=` to the URL inflates page views. A manual page view hook next to autocapture doubles them.
 * **`sessionReplay.sampleRate` defaults to 0**, which records nothing. The remote project setting can override code.
 * **Remote configuration overrides local autocapture settings.** If page views stop, check Data > Settings > Autocapture in Amplitude.
+* **Identity.** This example has no login, so it never sets a user id. When you add login, call `amplitude.setUserId()` with an opaque internal id after login, never an email or name, and `amplitude.reset()` on logout. See [Track unique users](https://amplitude.com/docs/data/sources/instrument-track-unique-users).
+* **Privacy and consent.** Page views and page URL enrichment record the full URL, so keep personal data such as emails and tokens out of paths and query strings. If you must collect consent before tracking, don't call `initAmplitude()` until the user consents, or init with `optOut: true` inside `analytics` and call `amplitude.setOptOut(false)` after consent. See [Privacy and consent](https://amplitude.com/docs/data/privacy-and-consent-implementation).
 * **Ad blockers** (`ERR_BLOCKED_BY_CLIENT`) drop the requests. A [proxy on your own domain](https://amplitude.com/docs/analytics/domain-proxy) needs both `serverUrl` and `remoteConfig.serverUrl` pointed at it.
 * **Dashboard REST limits** (for `verify`): User Search plus User Activity share 360 requests an hour per project and 5 concurrent per key. Ingest to lookup takes 10 to 60 seconds.
 

@@ -184,6 +184,11 @@ const viewed = (events, path, check = () => true) =>
 const fromCampaign = (event) => event.event_properties?.utm_source === 'newsletter'
 const sessionStarted = (events) =>
   events.some((event) => ['session_start', '[Amplitude] Start Session'].includes(event.event_type))
+// Amplitude stores out-of-session events with session_id -1.
+const outOfSession = (events) =>
+  events.filter(
+    (event) => event.session_id === -1 && (event.event_type === '[Amplitude] Page Viewed' || sessionStarted([event])),
+  )
 const deadline = Date.now() + 180000
 let saw = []
 let paths = []
@@ -196,6 +201,11 @@ while (Date.now() < deadline) {
     const found = (activity.events ?? []).filter((event) => event.device_id === deviceId)
     saw = [...new Set(found.map((event) => event.event_type))]
     paths = [...new Set(found.filter((event) => event.event_type === '[Amplitude] Page Viewed').map(pagePath))]
+    const stray = outOfSession(found)
+    if (stray.length) {
+      console.error(`${stray.map((event) => event.event_type).join(', ')} ingested with session_id -1 on device ${deviceId}.`)
+      process.exit(1)
+    }
     if (viewed(found, '/') && viewed(found, '/landing', fromCampaign) && sessionStarted(found)) {
       console.log(`Run ${runId}: ingested page views for / and /landing (utm_source newsletter) and a session start for device ${deviceId}`)
       process.exit(0)

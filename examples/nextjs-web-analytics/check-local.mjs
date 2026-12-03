@@ -149,6 +149,8 @@ try {
       fail(`expected one device_id, saw ${[...deviceIds].join(', ')}`)
     } else if (sessionIds.size !== 1 || [...sessionIds][0] == null) {
       fail(`expected one session_id, saw ${[...sessionIds].join(', ')}`)
+    } else if (!([...sessionIds][0] > 0)) {
+      fail(`session_id is ${[...sessionIds][0]}, so the events are out of session; expected a positive number`)
     } else if (escaped.length || notFulfilled.length) {
       fail(
         `requests left the machine: ${[...escaped, ...notFulfilled.map((request) => request.url())].join(', ')}`,
