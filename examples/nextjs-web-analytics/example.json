@@ -1,0 +1,10 @@
+{
+  "id": "nextjs-web-analytics",
+  "title": "Add web analytics to a Next.js app",
+  "buildersSection": "instrument",
+  "safety": "observe",
+  "summary": "A Next.js App Router app sends autocaptured page views, sessions and UTM attribution, and keeps UTMs through a proxy.ts redirect. Verify finds the browser's device id in Amplitude and asserts the page view and session start.",
+  "verify": "npm ci && node verify.mjs",
+  "timeoutSeconds": 600,
+  "buildPages": ["https://amplitude.com/build/nextjs-web-analytics"]
+}
