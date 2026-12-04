@@ -15,8 +15,8 @@ export function initAmplitude() {
   }
 
   amplitude.initAll(apiKey, {
-    // Top level, not inside analytics. EU projects use 'EU'.
-    serverZone: 'US',
+    // Top level, not inside analytics.
+    serverZone: process.env.NEXT_PUBLIC_AMPLITUDE_REGION?.toLowerCase() === 'eu' ? 'EU' : 'US',
     analytics: {
       autocapture: {
         attribution: true,

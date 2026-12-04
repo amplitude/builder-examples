@@ -9,20 +9,20 @@ Every App Router navigation becomes a page view, every visit carries its UTM and
 Follow these steps in order. They use the Amplitude CLI, `npx --yes @amplitude/developer-cli@0.8.0` (written `amp` below), so the user doesn't have to find the key by hand. Don't install it globally.
 
 1. Do the integration steps in [Add this to your app](#add-this-to-your-app).
-2. If `.env.local` already has a non-empty `NEXT_PUBLIC_AMPLITUDE_API_KEY`, keep it and go to step 6.
+2. If `.env.local` already has a non-empty `NEXT_PUBLIC_AMPLITUDE_API_KEY`, keep it. Ask the user whether that project's data lives in the US or the EU, make sure `.env.local` has `NEXT_PUBLIC_AMPLITUDE_REGION` set to `us` or `eu` to match, and go to step 6.
 3. Ask the user whether they have an Amplitude account, and which region their data should live in, US or EU (default US).
-   * **Existing account:** run `amp auth login start --region us --json`. Show the user the verification URL and code from its output, tell them to approve in their browser, and wait. Then run `amp auth login poll --json` until it reports success.
-   * **No account:** ask for their email and full name. Show them the [Terms of Service](https://amplitude.com/terms) and [Privacy Policy](https://amplitude.com/privacy) and ask whether they agree. Pass `--accept-tos` only after they say yes; never accept on their behalf. Then run `amp auth signup --non-interactive --email <email> --full-name "<name>" --region us --accept-tos --json`. If it returns `requires_auth`, show the user the verification URL, wait for them to approve in their browser, and finish with `amp auth login poll --json`.
-   * Use `--region eu` instead for EU, and set `serverZone: 'EU'` in `lib/amplitude.ts`.
-4. Run `amp projects list`. If there is more than one project, ask the user which one to use, and suggest a development or test project over production if they have one, so test events stay out of production data. Then run `amp projects api-keys get --project <id> --raw` and write `NEXT_PUBLIC_AMPLITUDE_API_KEY=<key>` into `.env.local` in the project root: create the file, or append the line if the file exists without it. Never overwrite an existing value. Never print the key in your reply or logs.
-5. If the CLI can't run, the user declines, or a command fails, create `.env.local` with an empty `NEXT_PUBLIC_AMPLITUDE_API_KEY=` line (unless it already has one) and end your reply with the manual steps from [Get your API key](#get-your-api-key) for the user, numbered: the "Without the CLI" paragraph, then steps 3 to 5.
+   * **Existing account:** run `amp auth login start --region us --json`. Show the user the verification URL and code from its output, tell them to approve in their browser, and wait. Then run the poll command that output gives you, which includes `--profile`, until it reports success.
+   * **No account:** ask for their email and full name. Show them the [Terms of Service](https://amplitude.com/terms) and [Privacy Policy](https://amplitude.com/privacy) and ask whether they agree. Pass `--accept-tos` only after they say yes; never accept on their behalf. Then run `amp auth signup --non-interactive --email <email> --full-name "<name>" --region us --accept-tos --json`. If it returns `requires_auth`, show the user the verification URL, wait for them to approve in their browser, and finish with the poll command that output gives you, which includes `--profile`.
+   * Use `--region eu` instead for EU.
+4. Run `amp projects list`. If there is more than one project, ask the user which one to use, and suggest a development or test project over production if they have one, so test events stay out of production data. Then run `amp projects api-keys get --project <id> --raw` and write `NEXT_PUBLIC_AMPLITUDE_API_KEY=<key>` and `NEXT_PUBLIC_AMPLITUDE_REGION=<us or eu>` into `.env.local` in the project root: create the file, or append the lines if the file exists without them. Never overwrite an existing value. Never print the key in your reply or logs.
+5. If the CLI can't run, the user declines, or a command fails, create `.env.local` with an empty `NEXT_PUBLIC_AMPLITUDE_API_KEY=` line and `NEXT_PUBLIC_AMPLITUDE_REGION=us` (unless it already has them) and end your reply with the manual steps from [Get your API key](#get-your-api-key) for the user, numbered: the "Without the CLI" paragraph, then steps 3 to 5.
 6. Tell the user to restart the dev server, then how to check it worked, from [Verify it worked](#verify-it-worked).
 
 ## Add this to your app
 
 Needs Next.js 13 or later with the App Router, TypeScript and the default `@/` import alias. Current Next.js needs Node.js 20.9 or later. If your app uses `src/`, put `lib/` and `components/` inside it.
 
-You add four things: the SDK, your API key in `.env.local`, two files (`lib/amplitude.ts` and `components/AnalyticsProvider.tsx`), and one wrap in your root layout. If your app redirects, also read [If your app redirects](#if-your-app-redirects).
+You add four things: the SDK, your API key in `.env.local`, two files (`lib/amplitude.ts` and `components/AnalyticsProvider.tsx`), and one wrap in your root layout. If campaign links land on a redirect, also read [If your app redirects](#if-your-app-redirects).
 
 ### Install the SDK
 
@@ -36,7 +36,7 @@ npm install --save-exact @amplitude/unified@1.2.9
 
 ### Get your API key
 
-The quickest way is the Amplitude CLI. Run it with `npx`; nothing to install. Use `--region eu` if your data lives in the EU, and set `serverZone: 'EU'` in `lib/amplitude.ts` to match.
+The quickest way is the Amplitude CLI. Run it with `npx`; nothing to install. Use `--region eu` if your data lives in the EU, and set `NEXT_PUBLIC_AMPLITUDE_REGION=eu` in step 3 to match.
 
 1. Sign in, or create an account. Each opens your browser to approve:
 
@@ -55,10 +55,11 @@ The quickest way is the Amplitude CLI. Run it with `npx`; nothing to install. Us
 
    With only one project in your organization, you can leave out `--project`.
 
-3. Create `.env.local` in your project root, next to `package.json`, with this line:
+3. Create `.env.local` in your project root, next to `package.json`, with these lines:
 
    ```sh
    NEXT_PUBLIC_AMPLITUDE_API_KEY=your-project-api-key
+   NEXT_PUBLIC_AMPLITUDE_REGION=us
    ```
 
 4. Keep `.env.local` out of git. Apps made with `create-next-app` already ignore `.env*` in `.gitignore`; check yours does.
@@ -90,8 +91,8 @@ export function initAmplitude() {
   }
 
   amplitude.initAll(apiKey, {
-    // Top level, not inside analytics. EU projects use 'EU'.
-    serverZone: 'US',
+    // Top level, not inside analytics.
+    serverZone: process.env.NEXT_PUBLIC_AMPLITUDE_REGION?.toLowerCase() === 'eu' ? 'EU' : 'US',
     analytics: {
       autocapture: {
         attribution: true,
@@ -147,20 +148,27 @@ On Next.js 15.3 or later, `instrumentation-client.ts` can call `initAmplitude()`
 
 ## If your app redirects
 
-The SDK can only record campaign data that's in the URL when the page loads. `new URL('/landing', request.url)` keeps the host but discards the query string, so the visit is filed under Direct. Clone `request.nextUrl`, change only the path, and the query string rides along. Apply the same rule to every redirect you have: middleware or `proxy.ts`, route handlers, server actions that call `redirect()`, and OAuth callbacks.
+The SDK can only record campaign data that's in the URL when the page loads. `new URL('/landing', request.url)` keeps the host but discards the query string, so the visit is filed under Direct. On redirects that campaign links pass through, copy the campaign params you track onto the new URL, and nothing else. Don't clone `request.nextUrl`: that forwards every param, and any other values in the query string end up on a page where analytics records the full URL.
 
-This folder's `proxy.ts` shows the rule on a `/go` to `/landing` redirect. It is an illustration, not a file to copy: change your own redirects the same way.
+Leave OAuth callbacks and other auth redirects as they are. Their query strings carry codes and state that must not reach a tracked page.
+
+This folder's `proxy.ts` shows the rule on a `/go` to `/landing` redirect. It is an illustration, not a file to copy: change your own campaign redirects the same way.
 
 ```typescript
-// Illustration, not a file to copy: keep the query string on your own redirects. On Next.js 13 to 15 the file is middleware.ts and the function is middleware.
+// Illustration, not a file to copy: forward campaign params on your own campaign redirects. On Next.js 13 to 15 the file is middleware.ts and the function is middleware.
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
+// Only the params you track. Anything else in the query string stays behind.
+const CAMPAIGN_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid'];
+
 export function proxy(request: NextRequest) {
   if (request.nextUrl.pathname === '/go') {
-    // Clone nextUrl so the query string, and its UTMs, survive the redirect.
-    const url = request.nextUrl.clone();
-    url.pathname = '/landing';
+    const url = new URL('/landing', request.url);
+    for (const name of CAMPAIGN_PARAMS) {
+      const value = request.nextUrl.searchParams.get(name);
+      if (value) url.searchParams.set(name, value);
+    }
     return NextResponse.redirect(url);
   }
 
@@ -178,7 +186,7 @@ On Next.js 13 to 15, the file is `middleware.ts` and the function is `middleware
 
 * `[Amplitude] Page Viewed` on first load and whenever the path changes inside the app, which covers `<Link>` clicks and `router.push`. Each carries `[Amplitude] Page Path`, `[Amplitude] Page Title`, `[Amplitude] Page URL` and `[Amplitude] Page Counter`.
 * `[Amplitude] Start Session` and `[Amplitude] End Session`, which feed bounce rate and session length.
-* `utm_source`, `utm_medium`, `utm_campaign`, `referrer` and click ids, stored as event properties on every event and as user properties, including first touch `initial_utm_source`. They survive the redirect in `proxy.ts`.
+* `utm_source`, `utm_medium`, `utm_campaign`, `referrer` and click ids, stored as event properties on every event and as user properties, including first touch `initial_utm_source`. `proxy.ts` forwards them through the redirect.
 * Current and previous page properties on every event (`pageUrlEnrichment`), plus form interaction and file download events.
 
 In Amplitude, these feed **Marketing Analytics**: Traffic by Channel, Traffic by Campaign, Page Engagement and Conversion. Opening Data > Properties > Channels creates `[Amplitude] Default Channels`, which maps UTMs and referrers into channels. Configuring Marketing Analytics needs the Admin or Manager role. See [Out-of-the-box Marketing Analytics](https://amplitude.com/docs/analytics/ootb-marketing-analytics).
@@ -197,10 +205,10 @@ The app runs without a key. With no `NEXT_PUBLIC_AMPLITUDE_API_KEY`, init logs a
 
 ## Verify it worked
 
-1. **Network tab.** With the key set, run `npm run dev`, open any page and filter the Network tab for `api2.amplitude.com`. You should see a `POST` returning `200`. The SDK compresses request bodies of 2 KB or more, so read the events with the Instrumentation Explorer Chrome extension, which also shows your `device_id`.
+1. **Network tab.** With the key set, run `npm run dev`, open any page and filter the Network tab for `api2.amplitude.com` (`api.eu.amplitude.com` for EU). You should see a `POST` returning `200`. The SDK compresses request bodies of 2 KB or more, so read the events with the Instrumentation Explorer Chrome extension, which also shows your `device_id`.
 2. **Another route.** Click a link to a different route. Another `POST` goes out with an `[Amplitude] Page Viewed` for the new path.
 3. **User Profiles.** In Amplitude, go to Users > User Profiles and search your device id. Within ten seconds to a minute the stream shows `[Amplitude] Start Session` and one `[Amplitude] Page Viewed` per route you opened.
-4. **Campaign links.** Open a URL with `?utm_source=test` that passes through one of your redirects. The final URL still has the UTMs, and its page view carries `utm_source` in its event properties. In this folder, click the campaign link on `/`: you land on `/landing` with all three `utm_` parameters, and its page view carries `utm_source: newsletter`. If they're gone, check `proxy.ts`.
+4. **Campaign links.** Open a URL with `?utm_source=test` that passes through one of your campaign redirects. The final URL still has the UTMs, and its page view carries `utm_source` in its event properties. In this folder, click the campaign link on `/`: you land on `/landing` with all three `utm_` parameters, and its page view carries `utm_source: newsletter`. If they're gone, check `proxy.ts`.
 5. **`npm run check:local`** (this folder), also `npm test`. Needs no account. Builds the app with a placeholder key, answers every `*.amplitude.com` request locally, and asserts the page views for `/` and `/landing`, a session start, the UTMs on the landing page view, and one device id and session id across all events.
 6. **`npm run verify`** (this folder). Needs a project's API and secret keys, and the full repo, because it imports `runner/env.mjs`. It does not work from a copied folder. It runs the app against Amplitude, waits for Amplitude to accept the upload carrying each page view, reads the device id off the events the browser sent, and polls the Dashboard REST API until page views for `/` and `/landing`, with `utm_source: newsletter` on the landing one, and a session start for that device are ingested.
 
@@ -210,7 +218,7 @@ To watch payloads in the console, add `logLevel: amplitude.Types.LogLevel.Debug`
 
 * **There is no Next.js package.** `@amplitude/nextjs`, `@amplitude/analytics-nextjs` and `@amplitude/react` do not exist.
 * **Don't install `@amplitude/unified` and `@amplitude/analytics-browser` together.** Pick one. Running them side by side breaks device id joins.
-* **`serverZone` goes at the top level of `initAll`.** Nested under `analytics`, it is silently overwritten. EU projects use `serverZone: 'EU'`, and EU keys only work against EU hosts.
+* **`serverZone` goes at the top level of `initAll`.** Nested under `analytics`, it is silently overwritten. EU keys only work against EU hosts, so an EU project needs `NEXT_PUBLIC_AMPLITUDE_REGION=eu`.
 * **`NEXT_PUBLIC_*` variables are inlined at build time.** Restart the dev server after changing one, and rebuild for production. A missing prefix means no requests at all.
 * **`proxy.ts` is `middleware.ts` before Next.js 16.** Next.js 16 prints a deprecation warning for `middleware.ts`.
 * **Page views.** `trackHistoryChanges: 'all'`, the default, logs a page view per query change, so a list that writes `?sort=` to the URL inflates page views. A manual page view hook next to autocapture doubles them.
@@ -229,4 +237,4 @@ npm ci
 npm run dev
 ```
 
-App keys (`NEXT_PUBLIC_AMPLITUDE_API_KEY`) go in `.env.local`, which Next.js reads. Harness keys (`BUILDER_EXAMPLES_AMPLITUDE_*`) go in `.env`, which `runner/env.mjs` reads for `npm run verify`. `.env.example` documents both. `check:local` and `verify` each rebuild `.next` with their own key, so run `npm run build` again before `npm start`.
+App keys (`NEXT_PUBLIC_AMPLITUDE_API_KEY`, `NEXT_PUBLIC_AMPLITUDE_REGION`) go in `.env.local`, which Next.js reads. Harness keys (`BUILDER_EXAMPLES_AMPLITUDE_*`) go in `.env`, which `runner/env.mjs` reads for `npm run verify`. `.env.example` documents both. `check:local` and `verify` each rebuild `.next` with their own key, so run `npm run build` again before `npm start`.

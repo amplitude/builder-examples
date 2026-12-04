@@ -15,16 +15,13 @@ if (!process.env.BUILDER_EXAMPLES_AMPLITUDE_API_KEY || !process.env.BUILDER_EXAM
 }
 const apiKey = requireEnv('BUILDER_EXAMPLES_AMPLITUDE_API_KEY')
 const secretKey = requireEnv('BUILDER_EXAMPLES_AMPLITUDE_SECRET_KEY')
-if (region() !== 'us') {
-  throw new Error("lib/amplitude.ts sends to serverZone 'US'. Use a US project, or change serverZone to 'EU' first.")
-}
 
 const { runId } = newRun('nextjs-web-analytics')
 const port = 3211
 const origin = `http://127.0.0.1:${port}`
 const nextBin = path.join(exampleDir, 'node_modules', 'next', 'dist', 'bin', 'next')
 // The app only knows its own env name; the harness key is mapped onto it here.
-const appEnv = { ...process.env, NEXT_PUBLIC_AMPLITUDE_API_KEY: apiKey }
+const appEnv = { ...process.env, NEXT_PUBLIC_AMPLITUDE_API_KEY: apiKey, NEXT_PUBLIC_AMPLITUDE_REGION: region() }
 
 execFileSync(process.execPath, ['node_modules/playwright/cli.js', 'install', 'chromium'], {
   cwd: exampleDir,
