@@ -12,5 +12,6 @@ The layout contract is in [DESIGN.md](./DESIGN.md).
 | --- | --- |
 | [examples/instrument-node](./examples/instrument-node) | Node SDK sends one custom event, then the Dashboard API shows it. |
 | [examples/instrument-browser](./examples/instrument-browser) | A local page sends an autocaptured page view and one custom event, then the Dashboard API shows both. |
+| [examples/nextjs-web-analytics](./examples/nextjs-web-analytics) | A Next.js App Router app sends autocaptured page views and a session start, keeps UTMs through a `proxy.ts` redirect, then the Dashboard API shows them. |
 
 Copy [`.env.example`](./.env.example) to `.env` in an example directory and fill in the keys. The nightly bot does not use that file. It needs the same variable names in its own environment.
