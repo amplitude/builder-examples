@@ -39,23 +39,29 @@ npm install --save-exact @amplitude/unified@1.2.9
 The quickest way is the Amplitude CLI. Run it with `npx`; nothing to install. Use `--region eu` if your data lives in the EU, and set `NEXT_PUBLIC_AMPLITUDE_REGION=eu` in step 3 to match.
 
 1. Sign in, or create an account. Each opens your browser to approve:
+
    ```sh
-    npx --yes @amplitude/developer-cli@0.8.0 auth login --region us
-    # No account yet? This agrees to the Terms of Service (amplitude.com/terms) and acknowledges the Privacy Policy (amplitude.com/privacy):
-    npx --yes @amplitude/developer-cli@0.8.0 auth signup --email you@example.com --full-name "Your Name" --region us --accept-tos
-   ```
-2. Find your project id, then print its API key. While you try this out, use a development or test project if you have one, so test events stay out of your production data:
-   ```sh
-    npx --yes @amplitude/developer-cli@0.8.0 projects list
-    npx --yes @amplitude/developer-cli@0.8.0 projects api-keys get --project <project-id> --raw
+   npx --yes @amplitude/developer-cli@0.8.0 auth login --region us
+   # No account yet? This agrees to the Terms of Service (amplitude.com/terms) and acknowledges the Privacy Policy (amplitude.com/privacy):
+   npx --yes @amplitude/developer-cli@0.8.0 auth signup --email you@example.com --full-name "Your Name" --region us --accept-tos
    ```
 
-    With only one project in your organization, you can leave out `--project`.
-3. Create `.env.local` in your project root, next to `package.json`, with these lines:
+2. Find your project id, then print its API key. While you try this out, use a development or test project if you have one, so test events stay out of your production data:
+
    ```sh
-    NEXT_PUBLIC_AMPLITUDE_API_KEY=your-project-api-key
-    NEXT_PUBLIC_AMPLITUDE_REGION=us
+   npx --yes @amplitude/developer-cli@0.8.0 projects list
+   npx --yes @amplitude/developer-cli@0.8.0 projects api-keys get --project <project-id> --raw
    ```
+
+   With only one project in your organization, you can leave out `--project`.
+
+3. Create `.env.local` in your project root, next to `package.json`, with these lines:
+
+   ```sh
+   NEXT_PUBLIC_AMPLITUDE_API_KEY=your-project-api-key
+   NEXT_PUBLIC_AMPLITUDE_REGION=us
+   ```
+
 4. Keep `.env.local` out of git. Apps made with `create-next-app` already ignore `.env*` in `.gitignore`; check yours does.
 5. Restart the dev server. Next.js reads `.env.local` only at startup.
 
@@ -203,20 +209,20 @@ The app runs without a key. With no `NEXT_PUBLIC_AMPLITUDE_API_KEY`, init logs a
 2. **Another route.** Click a link to a different route. Another `POST` goes out with an `[Amplitude] Page Viewed` for the new path.
 3. **User Profiles.** In Amplitude, go to Users > User Profiles and search your device id. Within ten seconds to a minute the stream shows `[Amplitude] Start Session` and one `[Amplitude] Page Viewed` per route you opened.
 4. **Campaign links.** Open a URL with `?utm_source=test` that passes through one of your campaign redirects. The final URL still has the UTMs, and its page view carries `utm_source` in its event properties. In this folder, click the campaign link on `/`: you land on `/landing` with all three `utm_` parameters, and its page view carries `utm_source: newsletter`. If they're gone, check `proxy.ts`.
-5. `npm run check:local` (this folder), also `npm test`. Needs no account. Builds the app with a placeholder key, answers every `*.amplitude.com` request locally, and asserts the page views for `/` and `/landing`, a session start, the UTMs on the landing page view, and one device id and session id across all events.
-6. `npm run verify` (this folder). Needs a project's API and secret keys, and the full repo, because it imports `runner/env.mjs`. It does not work from a copied folder. It runs the app against Amplitude, waits for Amplitude to accept the upload carrying each page view, reads the device id off the events the browser sent, and polls the Dashboard REST API until page views for `/` and `/landing`, with `utm_source: newsletter` on the landing one, and a session start for that device are ingested.
+5. **`npm run check:local`** (this folder), also `npm test`. Needs no account. Builds the app with a placeholder key, answers every `*.amplitude.com` request locally, and asserts the page views for `/` and `/landing`, a session start, the UTMs on the landing page view, and one device id and session id across all events.
+6. **`npm run verify`** (this folder). Needs a project's API and secret keys, and the full repo, because it imports `runner/env.mjs`. It does not work from a copied folder. It runs the app against Amplitude, waits for Amplitude to accept the upload carrying each page view, reads the device id off the events the browser sent, and polls the Dashboard REST API until page views for `/` and `/landing`, with `utm_source: newsletter` on the landing one, and a session start for that device are ingested.
 
 To watch payloads in the console, add `logLevel: amplitude.Types.LogLevel.Debug` inside the `analytics` block of `initAll`.
 
 ## Gotchas
 
 * **There is no Next.js package.** `@amplitude/nextjs`, `@amplitude/analytics-nextjs` and `@amplitude/react` do not exist.
-* **Don't install** `@amplitude/unified` **and** `@amplitude/analytics-browser` **together.** Pick one. Running them side by side breaks device id joins.
-* `serverZone` **goes at the top level of** `initAll`**.** Nested under `analytics`, it is silently overwritten. EU keys only work against EU hosts, so an EU project needs `NEXT_PUBLIC_AMPLITUDE_REGION=eu`.
-* `NEXT_PUBLIC_`* **variables are inlined at build time.** Restart the dev server after changing one, and rebuild for production. A missing prefix means no requests at all.
-* `proxy.ts` **is** `middleware.ts` **before Next.js 16.** Next.js 16 prints a deprecation warning for `middleware.ts`.
+* **Don't install `@amplitude/unified` and `@amplitude/analytics-browser` together.** Pick one. Running them side by side breaks device id joins.
+* **`serverZone` goes at the top level of `initAll`.** Nested under `analytics`, it is silently overwritten. EU keys only work against EU hosts, so an EU project needs `NEXT_PUBLIC_AMPLITUDE_REGION=eu`.
+* **`NEXT_PUBLIC_*` variables are inlined at build time.** Restart the dev server after changing one, and rebuild for production. A missing prefix means no requests at all.
+* **`proxy.ts` is `middleware.ts` before Next.js 16.** Next.js 16 prints a deprecation warning for `middleware.ts`.
 * **Page views.** `trackHistoryChanges: 'all'`, the default, logs a page view per query change, so a list that writes `?sort=` to the URL inflates page views. A manual page view hook next to autocapture doubles them.
-* `sessionReplay.sampleRate` **defaults to 0**, which records nothing. The remote project setting can override code.
+* **`sessionReplay.sampleRate` defaults to 0**, which records nothing. The remote project setting can override code.
 * **Remote configuration overrides local autocapture settings.** If page views stop, check Data > Settings > Autocapture in Amplitude.
 * **Identity.** This example has no login, so it never sets a user id. When you add login, call `amplitude.setUserId()` with an opaque internal id after login, never an email or name, and `amplitude.reset()` on logout. See [Track unique users](https://amplitude.com/docs/data/sources/instrument-track-unique-users).
 * **Privacy and consent.** Page views and page URL enrichment record the full URL, so keep personal data such as emails and tokens out of paths and query strings. If you must collect consent before tracking, don't call `initAmplitude()` until the user consents, or init with `optOut: true` inside `analytics` and call `amplitude.setOptOut(false)` after consent. See [Privacy and consent](https://amplitude.com/docs/data/privacy-and-consent-implementation).
