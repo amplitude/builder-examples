@@ -1,0 +1,10 @@
+{
+  "id": "react-web-analytics",
+  "title": "Add web analytics to a React app",
+  "buildersSection": "instrument",
+  "safety": "observe",
+  "summary": "A Vite and React Router app sends autocaptured page views, sessions and UTM attribution. Campaign redirects keep only campaign parameters. Verify confirms ingestion for the browser device.",
+  "verify": "npm ci && node verify.mjs",
+  "timeoutSeconds": 600,
+  "buildPages": ["https://amplitude.com/build/react-web-analytics"]
+}
