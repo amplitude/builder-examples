@@ -1,0 +1,10 @@
+{
+  "id": "nextjs-session-replay",
+  "title": "Add session replay to a Next.js app",
+  "buildersSection": "understand",
+  "safety": "observe",
+  "summary": "A Next.js App Router app records every session with session replay, masks form input by default, and tags events with the Session Replay ID. Verify checks Amplitude accepted the replay upload and finds the Session Replay ID on the ingested events by device id.",
+  "verify": "npm ci && node verify.mjs",
+  "timeoutSeconds": 600,
+  "buildPages": ["https://amplitude.com/build/nextjs-session-replay"]
+}
