@@ -1,0 +1,10 @@
+{
+  "id": "nextjs-feature-flags",
+  "title": "Add feature flags to a Next.js app",
+  "buildersSection": "experiment",
+  "safety": "observe",
+  "summary": "A Next.js App Router app reads the new-checkout-flow flag with the Experiment client in @amplitude/unified, shows an Express checkout button only when the flag is on, and tracks Express Checkout Clicked. Verify finds the exposure and the gated event in Amplitude by device id.",
+  "verify": "npm ci && node verify.mjs",
+  "timeoutSeconds": 600,
+  "buildPages": ["https://amplitude.com/build/nextjs-feature-flags"]
+}
