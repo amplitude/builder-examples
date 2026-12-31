@@ -1,0 +1,10 @@
+{
+  "id": "nextjs-experiment",
+  "title": "Run an A/B test in a Next.js app",
+  "buildersSection": "experiment",
+  "safety": "observe",
+  "summary": "A Next.js App Router app reads the checkout-cta-copy experiment with the Experiment client in @amplitude/unified, labels the cart's checkout link from the variant payload, and tracks Order Completed on checkout. Verify finds the exposure with the assigned variant and the conversion in Amplitude by device id.",
+  "verify": "npm ci && node verify.mjs",
+  "timeoutSeconds": 600,
+  "buildPages": []
+}
